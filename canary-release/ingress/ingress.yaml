@@ -1,0 +1,48 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: canary-ingress
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: canary.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: svc-v1
+            port:
+              number: 80
+
+---
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: canary-ingress-canary
+  annotations:
+    nginx.ingress.kubernetes.io/canary: "true"
+    nginx.ingress.kubernetes.io/canary-weight: "5"
+    nginx.ingress.kubernetes.io/canary-by-header: "Canary"
+    nginx.ingress.kubernetes.io/rewrite-target: "/"
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: canary.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: svc-v2
+            port:
+              number: 80
+
+# Notes:
+# - Install nginx ingress controller in Minikube: `minikube addons enable ingress`
+# - The canary is implemented as a separate Ingress resource with
+#   `nginx.ingress.kubernetes.io/canary: "true"` and the `canary-weight` annotation.
+# - Use `kubectl describe ingress canary-ingress-canary` to inspect current weight.

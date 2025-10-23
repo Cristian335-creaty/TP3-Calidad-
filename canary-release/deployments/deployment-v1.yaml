@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-v1
+  labels:
+    app: canary-app
+    version: v1
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: canary-app
+      version: v1
+  template:
+    metadata:
+      labels:
+        app: canary-app
+        version: v1
+    spec:
+      containers:
+        - name: web
+          image: canary-v1:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
